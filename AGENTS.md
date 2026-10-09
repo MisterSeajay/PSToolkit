@@ -121,13 +121,43 @@ the wrong text. Use `[string]::Replace($old, $new)`, or escape as `$$`.
 
 ### 1.2 Functions and parameters
 
-**Use approved verbs, and Verb-Noun naming.** Check with `Get-Verb`. Public
-functions are `Verb-Noun`; private helpers may be `camelCase`.
+**Use approved verbs, and Verb-Noun naming.** Check with `Get-Verb` (note: no
+`-Name` parameter; see below). Public functions are `Verb-Noun`; private helpers
+may be `camelCase`.
+
+**The two conventions together carry information, so keep them apart.** `camelCase`
+is the marker that a function is internal — not a naming style to be tidied up
+into `Verb-Noun`. A name that is neither convention (`is_installed`,
+`doTheThing`) is the worst of both: it reads as neither a public command a caller
+could discover, nor an obviously private helper, so a reader has to open the file
+to find out. When a private helper does anything observable — writes files, calls
+a native command, changes state — prefer `Verb-Noun` even though it is private,
+because that name appears in transcripts, error messages, and stack traces where
+`camelCase` gives no hint about scope.
+
+Practical test: if you are about to name something, ask whether a user could
+reasonably type it. If yes, `Verb-Noun`. If it only makes sense with the file it
+lives in, `camelCase` is fine.
 
 **The verb MUST come from the `Get-Verb` list.** It is a hard requirement, not a
 preference: an unapproved verb does not sort, does not get its own `-Verb`
 parameter set in `Get-Command`, and is invisible to anything driven by
-discovery. `Get-Verb -Name Split` returning nothing means the name is wrong.
+discovery.
+
+`Get-Verb` has no `-Name` parameter — the parameter is `-Verb`, and it also
+accepts the verb positionally. `Get-Verb -Name Split` fails with *"A parameter
+cannot be found that matches parameter name 'Name'"*, which reads like a broken
+tool rather than a wrong name, and it is an easy way to lose ten minutes. To
+test a name, either of these works:
+
+```powershell
+Get-Verb -Verb Split                          # by parameter
+Get-Verb "split"                              # positionally
+(Get-Verb).Verb -contains 'Split'             # for a boolean test in a script
+```
+
+Use the `-contains` form when checking code, because it yields `$true`/`$false`
+rather than a table, so it drops straight into an `if`.
 
 **The noun SHOULD be a short, high-level object,** and the parts of that object
 belong in parameters, not in separate functions. `Get-FolderSize -Directory`
@@ -339,10 +369,43 @@ runtime conditions.
 it, a non-terminating error does not enter the block.
 - **Never swallow an exception.** An empty `catch` hides the failure. If
 continuing is correct, say so in a warning and explain what was skipped.
+- **In a standalone script, `throw` rather than `Write-Error` followed by
+  `exit 1`.** Both stop the script, but `exit` terminates the whole PowerShell
+  process: it cannot be caught by a caller, it kills the host of a dot-sourced
+  script along with it, and inside a `finally` or `trap` it skips the remaining
+  cleanup. `throw` raises a catchable terminating error and lets the shell
+  continue afterwards. Reserve `exit` for the top-level entry point where the
+  exit code genuinely is the interface.
+- **Report which value was wrong, and what was expected.** An environment or
+  path check that fails should name both the actual and the required value. A
+  message that only says "wrong environment" sends the reader back to the script
+  to work out what they should have activated.
+- **Put the `ShouldProcess` guard as late as practical.** Check arguments and
+  verify paths first, then ask. A `-WhatIf` run that fails on a genuinely missing
+  file tells the user something real; one that bails out before validating hides
+  the problem they would have hit anyway.
 - **Partial-failure traversal should warn and continue.** A recursive walk that
 meets one access-denied directory should report it and keep going, rather than
 aborting everything. A bulk operation where one failure means the whole result
 is wrong should fail hard — pick per operation and document the choice.
+
+### 1.7.1 Running native commands
+
+- **Pass arguments as an array, not a built string.** Build
+  `@('--resolution=512', '--output_dir', $out)` and splat it with `@args`. A
+  concatenated string needs a quoted path for every value containing a space, and
+  gets one of them wrong sooner or later.
+- **Check `$LASTEXITCODE` immediately after the native command, before anything
+  else.** It holds the exit code of the last *native* program only, so any
+  PowerShell cmdlet run in between leaves a stale value that reads as success.
+  Assign it to a variable on the next line.
+- **Use `2>&1` only when you intend to parse the output.** It merges stderr into
+  the success stream, which is what you want for parsing and not what you want
+  for interactive output.
+- **A wrapper function is the right place for the exit-code check.** If several
+  call sites invoke the same native command, put the logging, the check, and the
+  `-WhatIf` handling in one function and call it everywhere. Two call sites that
+  each remember to check `$LASTEXITCODE` is two chances to forget.
 
 ### 1.8 Testing
 
@@ -452,6 +515,25 @@ consumes the quotes and the child sees a single `"`, producing a parse error
 that looks like a bug in the code under test. Build the child script as a
 file and pass it with `-File`; that also avoids deadlocks seen when changing
 `PSModulePath` through `-Command`.
+- **`Set-Location` without `Push-Location` leaks the working directory.** If a
+  script changes directory and then fails before restoring it, the caller's shell
+  is left somewhere unexpected — and because the failure is what exposed it, the
+  location is rarely noticed until a later command resolves a relative path
+  against the wrong directory. Use `Push-Location` / `Pop-Location` in a `try` /
+  `finally`:
+
+  ```powershell
+  Push-Location -LiteralPath $ScriptRoot
+  try {
+      & python @TrainArguments
+  } finally {
+      Pop-Location
+  }
+  ```
+
+  Prefer `$PSScriptRoot` plus `Join-Path` over a relative `Set-Location` at all.
+  A hard-coded relative path only works from one directory, fails confusingly
+  from any other, and breaks silently if the repo layout changes.
 - **`-eq` against an array filters instead of returning a boolean.**
 `@('a','b','c') -eq 'b'` returns a one-element array containing `b`, and any
 non-empty array is truthy, so `if ($array -eq 'x')` is true whenever *any*
