@@ -199,7 +199,7 @@
         }
 
         It "Functions taking pipeline input should use begin, process and end" {
-            # AGENTS.md 1.2. The failure this guards is invisible to a test that only
+            # POWERSHELL.md 1.2. The failure this guards is invisible to a test that only
             # runs the function: a function body with no sections executes once for the
             # whole pipeline rather than once per object, which still produces correct
             # output for a single item and silently keeps only the last item for many.

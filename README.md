@@ -201,10 +201,13 @@ skipping the check quietly. `git commit --no-verify` bypasses it on purpose.
 into `PSToolkit.psd1` in the source tree, so expect that one file to be modified
 by a build.
 
-`AGENTS.md` holds the conventions this code follows, and records the reasoning
-behind the ones that are not obvious. `TODO.md` tracks outstanding work, known
-gaps and decisions still open; it is a working document for contributors, not
-documentation for users.
+`AGENTS.md` holds the project conventions this code follows, and records the
+reasoning behind the ones that are not obvious. Shared PowerShell development
+guidelines live in `POWERSHELL.md` in the `MisterSeajay/MisterSeajay`
+repository, loaded through `.opencode/opencode.jsonc`, so they stay identical
+across repositories.
+`TODO.md` tracks outstanding work, known gaps and decisions still open; it is a
+working document for contributors, not documentation for users.
 
 ## Deliberate exceptions
 

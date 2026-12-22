@@ -21,7 +21,7 @@ decision — see below.
 
 - [x] **Rewrite the README.** It is still the original two lines, so the repo
   has six exported commands, an MIT licence and almost no documentation.
-  Per `AGENTS.md` 1.4 it covers the project, installation, usage and
+  Per `POWERSHELL.md` 1.4 it covers the project, installation, usage and
   development requirements, and points at `Get-Help` for parameter
   detail. Done when a reader can install the module and run their first
   command from the README alone.
@@ -52,7 +52,7 @@ decision — see below.
 Found by auditing the code against the rewritten `AGENTS.md`, not by a failure.
 
 - [x] **Five public functions accept pipeline input but have no `end` block.**
-  `AGENTS.md` 1.2 now requires explicit `begin` / `process` / `end` on any
+  `POWERSHELL.md` 1.2 now requires explicit `begin` / `process` / `end` on any
   function taking `ValueFromPipeline`, because a function body with no
   sections only sees the last pipeline object. Missing from
   `Import-IniFile`, `ConvertTo-TitleCase`,
@@ -64,7 +64,7 @@ Found by auditing the code against the rewritten `AGENTS.md`, not by a failure.
   Checked each of the five before changing anything: all of them put the whole
   of their work in `process` and accumulate nothing, so the `end` blocks are
   empty and the change is structural, with no behaviour difference. That is the
-  form `AGENTS.md` 1.2's own example shows.
+  form `POWERSHELL.md` 1.2's own example shows.
 
   Guarded by a new test in `Tests/PSToolkit.tests.ps1` that reads the AST rather
   than the source text, so a block written on one line is not mistaken for a
@@ -79,7 +79,7 @@ Found by auditing the code against the rewritten `AGENTS.md`, not by a failure.
 
 - [ ] **`Import-IniFile` is a modifying command with no
   `-WhatIf`.** It creates variables in the caller's session, and
-  `AGENTS.md` 1.2 requires `SupportsShouldProcess` for anything that
+  `POWERSHELL.md` 1.2 requires `SupportsShouldProcess` for anything that
   modifies state. Whether creating a session variable counts as "modifying
   disk, registry, or network state" is a judgement call, so it is recorded
   rather than assumed either way. The `-WhatIf:$false` currently passed to
@@ -135,7 +135,7 @@ Found by auditing the code against the rewritten `AGENTS.md`, not by a failure.
   `Update-ModuleManifest` reserialises the whole file: one run turned a
   37-line hand-written manifest into 128 lines of generated boilerplate,
   dropped the comments explaining *why* the export lists are explicit, and
-  commented out `VariablesToExport = @()` - which `AGENTS.md` 1.6 requires
+  commented out `VariablesToExport = @()` - which `POWERSHELL.md` 1.6 requires
   to be an explicit array. So running a build leaves a dirty working tree
   and undoes a rule the repo is supposed to satisfy. There is a real
   trade-off, so this needs a decision rather than a guess. Writing the derived
@@ -183,7 +183,8 @@ Found by auditing the code against the rewritten `AGENTS.md`, not by a failure.
   renames below.
 
   `Tests/Quality.tests.ps1` also used to skip silently when PSScriptAnalyzer
-  was absent, via `Set-ItResult -Skipped`. Per 1.8 that is precisely the case
+  was absent, via `Set-ItResult -Skipped`. Per `POWERSHELL.md` 1.8 that is
+  precisely the case
   where a skipped check must announce itself, since a run that linted nothing
   reads identically to a run that linted everything. It now warns loudly and
   names the install command.
@@ -201,7 +202,8 @@ Found by auditing the code against the rewritten `AGENTS.md`, not by a failure.
   `.githooks/pre-commit`, which lints the staged Markdown, and pinning
   `.githooks/*` to LF in `.gitattributes` so the shebang survives the
   repository-wide `eol=crlf` rule. A missing linter fails the commit rather
-  than skipping quietly, per 1.8. The hook is off by default on a fresh clone
+  than skipping quietly, per `POWERSHELL.md` 1.8. The hook is off by default on
+  a fresh clone
   because `core.hooksPath` is local config, so the enable step is documented in
   `AGENTS.md` rather than assumed.
 

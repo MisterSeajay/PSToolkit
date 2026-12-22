@@ -11,7 +11,7 @@
 #
 #     npm install -g markdownlint-cli2
 #
-# A missing linter fails the commit rather than passing quietly. AGENTS.md 1.8
+# A missing linter fails the commit rather than passing quietly. POWERSHELL.md 1.8
 # is explicit that a check which can be skipped without saying so is not a gate,
 # and a green commit message is exactly the thing that misleads a later reader.
 # To commit without the check on purpose, use git commit --no-verify.

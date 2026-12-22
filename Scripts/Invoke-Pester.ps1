@@ -15,7 +15,7 @@ $pester = Import-Module Pester -MinimumVersion 5.0.0 -PassThru -ErrorAction Sile
 # Every path out of this script must set a non-zero exit code, not just write to
 # the error stream. A caller that checks $LASTEXITCODE, or a CI job, sees only the
 # exit code: Write-Error alone leaves a skipped or broken run indistinguishable
-# from a pass. See AGENTS.md 1.8 on not gating on a check that can be skipped.
+# from a pass. See POWERSHELL.md 1.8 on not gating on a check that can be skipped.
 if (-not $pester) {
     Write-Error "Pester v5+ is required. Run: Install-Module Pester -Force -SkipPublisherCheck -Scope CurrentUser"
     Write-Error "No tests were run, so this result is unverified."

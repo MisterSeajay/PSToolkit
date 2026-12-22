@@ -60,7 +60,7 @@
         https://github.com/MisterSeajay/PSToolkit
     #>
     # Write-Host is the point of this command: it renders a tree for a person to
-    # read, where the output is deliberately not pipeline data. See AGENTS.md 1.3.
+    # read, where the output is deliberately not pipeline data. See POWERSHELL.md 1.3.
     [CmdletBinding(DefaultParameterSetName = 'FromPipeline')]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '')]
     [OutputType([System.Void])]
